@@ -1,1 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دورة أساسيات الطاقة الشمسية وتركيب المنظومات — الأستاذ عمر حسان عبره</title>
+  <meta name="description" content="دورة تفاعلية عملية في أساسيات الطاقة الشمسية وتركيب المنظومات: الألواح، المنظمات، الانفرترات، البطاريات، وحساب الأحمال مع شهادة إتمام." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #ecfdf5 0%, #fefce8 55%, #f0f9ff 100%);
+      color: #0f172a;
+    }
 
+    /* إطار المساعدة الافتراضية المتحركة (4x3 Sprite Sheet) */
+    .avatar-sprite {
+      width: 100%;
+      height: 100%;
+      background-image: url('./assistant.jpeg'), url('./images/assistant.jpeg'), url('https://raw.githubusercontent.com/Omar200600/takyefwtabryed/refs/heads/main/assistant.jpeg');
+      background-size: 400% 300%;
+      background-repeat: no-repeat;
+      transition: none;
+      transform: translateZ(0);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+    .speaking-dot {
+      animation: pulseDot 0.9s infinite ease-in-out;
+    }
+
+    /* طباعة الشهادة فقط على صفحة واحدة نظيفة */
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body * { visibility: hidden !important; }
+      #certificatePrintArea, #certificatePrintArea * { visibility: visible !important; }
+      #certificatePrintArea {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: 100% !important;
+        margin: 0 !important;
+        padding: 28px 36px !important;
+        background: #fffbeb !important;
+        border: 8px double #b45309 !important;
+        outline: 3px solid #065f46 !important;
+        outline-offset: -14px !important;
+        border-radius: 18px !important;
+        box-shadow: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- الشريط العلوي -->
+  <header class="no-print bg-gradient-to-l from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="relative w-16 h-14 sm:w-20 sm:h-16 rounded-2xl overflow-hidden border-2 border-amber-300 bg-slate-900 shadow shrink-0">
+          <div id="avatarSprite" class="avatar-sprite" style="background-position: 0% 0%;"></div>
+          <span id="speakingBadge" class="hidden absolute bottom-1 left-1 w-2.5 h-2.5 rounded-full bg-emerald-400 speaking-dot"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-lg font-extrabold leading-tight">أساسيات الطاقة الشمسية وتركيب المنظومات</h1>
+            <span class="text-[10px] sm:text-xs bg-amber-400 text-slate-950 font-bold px-2 py-0.5 rounded-full">تفاعلي</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-emerald-100">
+            من التصميم والتركيب حتى الصيانة • بإشراف <strong class="text-amber-300">الأستاذ عمر حسان عبره</strong>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="toggleVoiceBtn" onclick="toggleVoice()" type="button"
+          class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl shadow transition">
+          🔊 الصوت مفعّل
+        </button>
+        <button onclick="openUnlockModal()" type="button"
+          class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold px-3 py-2 rounded-xl shadow transition">
+          🔑 تفعيل الدورة
+        </button>
+        <button onclick="openFinalExamModal()" type="button"
+          class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl border border-white/25 transition">
+          🏆 الاختبار والشهادة
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- شاشة الترحيب وصفحة الهبوط (3 نقاط واضحة قبل الدخول) -->
+  <section id="welcomeScreen" class="no-print max-w-4xl w-full mx-auto px-3 sm:px-6 py-8 flex-1 flex items-center justify-center">
+    <div class="w-full bg-white/95 border-2 border-emerald-200 rounded-3xl shadow-xl p-6 sm:p-10 text-center space-y-6">
+      <div class="relative w-32 h-28 sm:w-40 sm:h-36 mx-auto rounded-3xl overflow-hidden border-4 border-amber-400 bg-slate-900 shadow-lg">
+        <div id="welcomeAvatarSprite" class="avatar-sprite" style="background-position: 0% 0%;"></div>
+      </div>
+
+      <div class="space-y-2">
+        <span class="inline-block text-xs font-extrabold bg-emerald-100 text-emerald-900 px-3.5 py-1 rounded-full">
+          ☀️ المنصة التفاعلية للتعليم المهني
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-emerald-950">
+          أساسيات الطاقة الشمسية وتركيب المنظومات
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 font-semibold">
+          بإشراف <strong class="text-emerald-800">الأستاذ عمر حسان عبره</strong>
+        </p>
+      </div>
+
+      <!-- 3 نقاط واضحة قبل الدخول -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-right">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-1">
+          <div class="text-xs font-extrabold text-emerald-800">1. لمن هذه الدورة؟</div>
+          <p class="text-xs sm:text-sm text-slate-700 font-semibold">للفنيين المبتدئين، أصحاب المنازل والمحلات، وكل من يريد احتراف تركيب المنظومات.</p>
+        </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 space-y-1">
+          <div class="text-xs font-extrabold text-sky-900">2. ماذا ستتعلم؟</div>
+          <p class="text-xs sm:text-sm text-slate-700 font-semibold">الألواح، المنظمات (MPPT/PWM)، الانفرترات، البطاريات، حساب الأحمال، والحماية.</p>
+        </div>
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-1">
+          <div class="text-xs font-extrabold text-amber-950">3. السعر والتفعيل</div>
+          <p class="text-xs sm:text-sm text-slate-700 font-semibold">3 دروس مجانية للتجربة، ثم تفعيل كامل وشهادة معتمدة بـ <strong>5,000 ريال</strong>.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button onclick="startCourseFromWelcome()" type="button"
+          class="bg-gradient-to-l from-emerald-700 to-emerald-600 hover:from-emerald-800 hover:to-emerald-700 text-white font-extrabold text-base sm:text-lg px-8 py-3.5 rounded-2xl shadow-lg transition">
+          🚀 البدء بالدورة
+        </button>
+        <button onclick="openUnlockModal()" type="button"
+          class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow transition">
+          🔑 تفعيل الدورة
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- المحتوى الرئيسي -->
+  <div id="courseWorkspace" class="hidden max-w-7xl w-full mx-auto flex-1 flex-col lg:flex-row gap-4 p-3 sm:p-5">
+
+    <!-- القائمة الجانبية للدروس -->
+    <aside class="no-print w-full lg:w-80 shrink-0 bg-white/95 rounded-2xl shadow-md border border-emerald-200 p-4 flex flex-col gap-3 h-fit">
+      <div class="flex items-center justify-between">
+        <h2 class="font-extrabold text-emerald-900 text-base">📚 محاور الدورة (8 دروس)</h2>
+        <span id="progressText" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">0 / 8</span>
+      </div>
+
+      <div class="w-full h-2.5 bg-emerald-100 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-l from-emerald-500 to-amber-400 transition-all duration-300" style="width: 0%;"></div>
+      </div>
+
+      <div id="lessonsList" class="space-y-2 max-h-[420px] overflow-y-auto pr-0.5"></div>
+
+      <div id="lockBanner" class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-950 space-y-1">
+        <div class="font-extrabold">💡 نظام التقدم والتفعيل:</div>
+        <p>• اجتز اختبار كل درس لفتح الدرس التالي.</p>
+        <p>• النسخة المجانية تشمل <strong>3 دروس</strong>، وبعدها يلزم كود التفعيل (5,000 ريال).</p>
+      </div>
+
+      <button onclick="resetProgress()" type="button"
+        class="text-xs text-rose-700 hover:bg-rose-50 border border-rose-200 rounded-xl py-2 font-bold transition">
+        🔄 إعادة ضبط التقدم
+      </button>
+    </aside>
+
+    <!-- منطقة المحادثة والدروس -->
+    <section class="flex-1 flex flex-col bg-white/95 rounded-2xl shadow-md border border-emerald-200 overflow-hidden min-h-[600px]">
+      <div id="chatContainer" class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4"></div>
+
+      <div id="quickReplies" class="no-print px-3 sm:px-5 py-2.5 border-t border-amber-200 bg-amber-50/70 flex flex-wrap gap-2"></div>
+
+      <form onsubmit="handleUserSubmit(event)" class="no-print p-3 sm:px-5 border-t border-emerald-200 bg-white flex items-center gap-2">
+        <input id="userInput" type="text" autocomplete="off"
+          placeholder="اسأل عن الألواح، الانفرتر، البطاريات، أو حساب الأحمال..."
+          class="flex-1 bg-emerald-50/60 border-2 border-emerald-200 focus:border-emerald-600 rounded-xl px-3.5 py-2.5 text-sm outline-none transition" />
+        <button type="submit"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow transition shrink-0">
+          إرسال
+        </button>
+      </form>
+
+      <!-- فوتر المطور -->
+      <footer class="no-print px-3 sm:px-5 py-3 bg-emerald-950 text-emerald-50 border-t border-emerald-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          تطوير وإشراف: <strong class="text-amber-300">الأستاذ عمر حسان عبره</strong> — لطلب التطبيق أو أي تصميم تواصل واتساب:
+          <span dir="ltr" class="font-bold text-white">967737219181</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="https://wa.me/967737219181?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%A3%D8%B3%D8%AA%D8%A7%D8%B0%20%D8%B9%D9%85%D8%B1%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AF%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B7%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B4%D9%85%D8%B3%D9%8A%D8%A9."
+            target="_blank" rel="noopener"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg transition">
+            💬 واتساب
+          </a>
+          <a href="tel:967737219181"
+            class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1.5 rounded-lg transition">
+            📞 اتصال
+          </a>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <!-- نافذة تكبير الصور -->
+  <div id="lightboxModal" onclick="closeLightbox()" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 bg-emerald-900 text-white">
+        <span id="lightboxTitle" class="font-bold text-sm"></span>
+        <button onclick="closeLightbox()" class="text-amber-300 font-extrabold text-lg">✕</button>
+      </div>
+      <img id="lightboxImg" src="" alt="" class="w-full max-h-[70vh] object-contain bg-slate-100" />
+      <p id="lightboxCaption" class="p-4 text-sm text-slate-700"></p>
+    </div>
+  </div>
+
+  <!-- نافذة التفعيل بعد الدرس الثالث -->
+  <div id="unlockModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 border-2 border-amber-400">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-emerald-900">🔑 تفعيل النسخة الكاملة</h3>
+        <button onclick="closeUnlockModal()" class="text-slate-500 hover:text-slate-800 font-bold">✕</button>
+      </div>
+      <p class="text-sm text-slate-700 leading-relaxed">
+        لا يمكنك إكمال ما بعد <strong>الدرس الثالث</strong> أو الحصول على <strong>الشهادة</strong> إلا بعد دفع قيمة الدورة (<strong>5,000 ريال</strong>) وإدخال كود التفعيل.
+      </p>
+      <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-950 space-y-1">
+        <div>المطور: <strong>الأستاذ عمر حسان عبره</strong></div>
+        <div>واتساب / اتصال: <strong dir="ltr">967737219181</strong></div>
+      </div>
+      <div class="flex gap-2">
+        <a href="https://wa.me/967737219181?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%A3%D8%B3%D8%AA%D8%A7%D8%B0%20%D8%B9%D9%85%D8%B1%D8%8C%20%D8%AF%D9%81%D8%B9%D8%AA%20%D9%82%D9%8A%D9%85%D8%A9%20%D8%AF%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B7%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B4%D9%85%D8%B3%D9%8A%D8%A9%20(5000%20%D8%B1%D9%8A%D8%A7%D9%84)%20%D9%88%D8%A3%D8%B1%D9%8A%D8%AF%20%D9%83%D9%88%D8%AF%20%D8%A7%D9%84%D8%AA%D9%81%D8%B9%D9%8A%D9%84."
+          target="_blank" rel="noopener"
+          class="flex-1 text-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">
+          💬 تواصل واتساب
+        </a>
+        <a href="tel:967737219181"
+          class="flex-1 text-center bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm">
+          📞 اتصال مباشر
+        </a>
+      </div>
+      <div class="space-y-2">
+        <input id="activationInput" type="text" placeholder="أدخل كود التفعيل هنا..."
+          class="w-full border-2 border-emerald-200 focus:border-emerald-600 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        <p id="activationMsg" class="text-xs font-bold"></p>
+        <button onclick="verifyActivationCode()" type="button"
+          class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-extrabold py-2.5 rounded-xl text-sm transition">
+          تفعيل الآن
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الاختبار النهائي والشهادة -->
+  <div id="examModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto">
+      <div class="no-print flex items-center justify-between border-b pb-3">
+        <h3 class="text-lg font-extrabold text-emerald-900">🏆 الاختبار النهائي والشهادة</h3>
+        <button onclick="closeExamModal()" class="text-slate-500 hover:text-slate-800 font-bold">✕</button>
+      </div>
+
+      <div id="examLockedNotice" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-800 space-y-2">
+        <p class="font-bold">🔒 الشهادة والاختبار النهائي مقفلان حالياً</p>
+        <p>يجب إكمال الدروس الثمانية وتفعيل النسخة الكاملة أولاً.</p>
+      </div>
+
+      <div id="examQuestionsContainer" class="space-y-3 max-h-[55vh] overflow-y-auto pr-1"></div>
+
+      <div id="certificatePrintArea" class="hidden border-4 border-double border-amber-500 bg-amber-50/70 rounded-2xl p-5 sm:p-7 text-center space-y-4">
+        <div class="text-xs font-extrabold text-emerald-800 tracking-wide">شهادة إتمام دورة تدريبية معتمدة</div>
+        <h4 class="text-2xl font-extrabold text-emerald-950">أساسيات الطاقة الشمسية وتركيب المنظومات</h4>
+        <p class="text-sm text-slate-700">تُمنح هذه الشهادة تقديراً لإتمام المتدرب:</p>
+        <input id="studentNameInput" type="text" oninput="updateCertState()" placeholder="اكتب اسمك الكامل هنا"
+          class="w-full max-w-sm mx-auto block text-center border-2 border-dashed border-emerald-600 bg-white rounded-xl px-3 py-2 font-bold text-emerald-950" />
+        <p id="examScoreText" class="text-sm font-bold text-slate-700"></p>
+        <p id="certMetaText" class="text-xs text-slate-600 font-semibold"></p>
+
+        <!-- التوقيع الإلكتروني وختم شركة 3D Axis -->
+        <div class="grid grid-cols-2 gap-4 items-center pt-4 border-t border-amber-300/70">
+          <div class="text-center space-y-1">
+            <svg viewBox="0 0 200 60" class="w-36 h-12 mx-auto text-emerald-950" fill="none">
+              <path d="M12 42 C32 14, 48 52, 72 28 C88 12, 100 46, 126 30 C145 18, 162 42, 188 26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M35 50 L165 48" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3"/>
+            </svg>
+            <div class="text-xs font-extrabold text-emerald-950">الأستاذ عمر حسان عبره</div>
+            <div class="text-[11px] text-slate-600">المشرف الأكاديمي</div>
+          </div>
+
+          <div class="text-center space-y-1">
+            <svg viewBox="0 0 120 120" class="w-20 h-20 mx-auto" fill="none">
+              <circle cx="60" cy="60" r="52" stroke="#065f46" stroke-width="3" stroke-dasharray="6 3"/>
+              <circle cx="60" cy="60" r="40" stroke="#d97706" stroke-width="2"/>
+              <text x="60" y="54" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">3D AXIS</text>
+              <text x="60" y="72" text-anchor="middle" fill="#b45309" font-size="9" font-weight="700">VERIFIED</text>
+            </svg>
+            <div class="text-[11px] font-bold text-emerald-900">ختم شركة 3D Axis</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="certActionsBar" class="no-print hidden flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="window.print()" type="button"
+            class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
+            🖨️ طباعة الشهادة فقط
+          </button>
+          <button onclick="downloadCertificateHtml()" type="button"
+            class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs sm:text-sm">
+            ⬇️ تنزيل الشهادة
+          </button>
+          <button onclick="copyCertificateVerifyLink()" type="button"
+            class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
+            🔗 نسخ رابط التحقق
+          </button>
+        </div>
+        <span id="certActionFeedback" class="text-xs font-bold text-emerald-700"></span>
+      </div>
+
+      <div class="no-print flex justify-end gap-2">
+        <button id="submitExamBtn" onclick="submitFinalExam()" type="button"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
+          اعتماد النتيجة وإصدار الشهادة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FREE_LESSONS_LIMIT = 3;
+    const VALID_CODES = ['OMAR-5000', 'OMAR-JAN2027', 'OMAR-FEB2027', 'OMAR-MAR2027', 'SOLAR-VIP2027'];
+    const STORAGE_KEY = 'omar_solar_course_v1';
+
+    const LESSONS = [
+      {
+        id: 1,
+        title: 'أساسيات الطاقة الشمسية وأنواع الألواح',
+        summary: 'تحوّل الألواح الشمسية ضوء الشمس إلى تيار كهربائي مستمر (DC) باستخدام الخلايا الكهروضوئية (PV).',
+        details: [
+          'أشهر الأنواع: المونو كريستال (أعلى كفاءة ومساحة أقل) والبولي كريستال.',
+          'القيم المهمة خلف اللوح: القدرة (W)، فولت الدائرة المفتوحة (Voc)، وأمبير القصر (Isc).',
+          'اتجاه الألواح في نصف الكرة الشمالي يكون نحو الجنوب لتحقيق أعلى إنتاجية.'
+        ],
+        photos: [
+          { file: 'solar_panels.jpg', label: 'الألواح الشمسية (Monocrystalline)', note: 'أعلى كفاءة لإنتاج الكهرباء.' },
+          { file: 'solar_label.jpg', label: 'بطاقة بيانات اللوح', note: 'معرفة Voc وIsc والقدرة.' }
+        ],
+        youtubeQuery: 'شرح أساسيات الطاقة الشمسية وأنواع الألواح',
+        toolUrl: 'https://phet.colorado.edu/sims/html/energy-forms-and-changes/latest/energy-forms-and-changes_ar.html',
+        toolLabel: '🧪 محاكاة الطاقة (PhET)',
+        quiz: {
+          q: 'ما نوع التيار الكهربائي الذي يخرجه اللوح الشمسي مباشرة؟',
+          options: ['تيار مستمر (DC)', 'تيار متردد (AC)', 'لا يخرج كهرباء'],
+          answer: 0
+        }
+      },
+      {
+        id: 2,
+        title: 'منظمات الشحن (PWM مقابل MPPT)',
+        summary: 'منظم الشحن يحمي البطاريات من الشحن الزائد والتفريغ العميق وينظم الطاقة القادمة من الألواح.',
+        details: [
+          'منظم PWM: اقتصادي ويناسب المنظومات الصغيرة بجهد مطابق للبطارية.',
+          'منظم MPPT: أعلى كفاءة بنسبة تصل إلى 25-30% وممتاز للمنظومات المتوسطة والكبيرة.',
+          'يجب توصيل البطارية أولاً للمنظم قبل توصيل الألواح لضبط الجهد تلقائياً.'
+        ],
+        photos: [
+          { file: 'solar_mppt.jpg', label: 'منظم شحن MPPT', note: 'أقصى تتبع لنقطة القدرة.' },
+          { file: 'solar_pwm.jpg', label: 'منظم شحن PWM', note: 'مناسب للمنظومات الصغيرة.' }
+        ],
+        youtubeQuery: 'الفرق بين منظم الشحن MPPT و PWM',
+        toolUrl: 'https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_ar.html',
+        toolLabel: '🧪 محاكاة الدائرة الكهربائية (PhET)',
+        quiz: {
+          q: 'ما الترتيب الصحيح عند توصيل منظم الشحن لأول مرة؟',
+          options: ['توصيل البطارية أولاً ثم الألواح', 'توصيل الألواح أولاً بدون بطارية', 'لا يهم الترتيب'],
+          answer: 0
+        }
+      },
+      {
+        id: 3,
+        title: 'الانفرترات (العاكسات) وأنواعها',
+        summary: 'الانفرتر يحوّل التيار المستمر (DC) إلى تيار متردد (AC) لتشغيل أجهزة المنزل والمحلات.',
+        details: [
+          'انفرتر الموجة الجيبية النقية (Pure Sine Wave) هو الأفضل لحماية الأجهزة الحساسة.',
+          'الأنواع: On-Grid (متصل بالشبكة)، Off-Grid (منفصل مع بطاريات)، وHybrid (هجين).',
+          'لا تحمّل الانفرتر بأكثر من قدرته الفعلية، واحسب تيار الإقلاع للمكيفات والثلاجات.'
+        ],
+        photos: [
+          { file: 'solar_inverter.jpg', label: 'الانفرتر الهجين (Hybrid)', note: 'يدير الألواح والبطاريات والشبكة.' },
+          { file: 'solar_sine.jpg', label: 'الموجة الجيبية النقية', note: 'آمنة للأجهزة والمحركات.' }
+        ],
+        youtubeQuery: 'شرح أنواع الانفرتر للطاقة الشمسية',
+        toolUrl: 'https://phet.colorado.edu/sims/html/ohms-law/latest/ohms-law_ar.html',
+        toolLabel: '🧪 محاكاة قانون أوم (PhET)',
+        quiz: {
+          q: 'ما أفضل نوع موجة للانفرتر لتشغيل الثلاجات والمكيفات بأمان؟',
+          options: ['الموجة الجيبية النقية (Pure Sine Wave)', 'الموجة المربعة', 'تيار مستمر فقط'],
+          answer: 0
+        }
+      },
+      {
+        id: 4,
+        title: 'البطاريات الشمسية (الجل والليثيوم)',
+        summary: 'البطاريات تخزن الطاقة للاستفادة منها ليلاً وعند غياب الشمس.',
+        details: [
+          'بطاريات الجل/AGM: أقل سعراً لكن عمق التفريغ الموصى به نحو 50%.',
+          'بطاريات الليثيوم (LiFePO4): عمر أطول بآلاف الدورات وكفاءة شحن عالية.',
+          'أبقِ البطاريات في مكان جيد التهوية وبعيداً عن الحرارة العالية.'
+        ],
+        photos: [
+          { file: 'solar_lithium.jpg', label: 'بطارية ليثيوم LiFePO4', note: 'عمر طويل وكفاءة ممتازة.' },
+          { file: 'solar_gel.jpg', label: 'بطاريات جل عميقة التفريغ', note: 'شائعة واقتصادية.' }
+        ],
+        youtubeQuery: 'أفضل بطاريات الطاقة الشمسية الجل والليثيوم',
+        toolUrl: 'https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_ar.html',
+        toolLabel: '🧪 محاكاة توصيل البطاريات',
+        quiz: {
+          q: 'أي نوع بطارية يتميز بعمر دورات أطول وكفاءة شحن أعلى؟',
+          options: ['بطارية الليثيوم (LiFePO4)', 'بطارية سيارة عادية', 'بطارية جافة صغيرة'],
+          answer: 0
+        }
+      },
+      {
+        id: 5,
+        title: 'حساب الأحمال وتصميم المنظومة',
+        summary: 'التصميم السليم يبدأ بحساب استهلاك الأجهزة بالواط-ساعة (Wh) يومياً.',
+        details: [
+          'مثال: جهاز 100 واط يعمل 5 ساعات = 500 واط-ساعة يومياً.',
+          'أضف هامش أمان 25-30% لتعويض الفواقد في الكابلات والانفرتر.',
+          'من إجمالي الواط-ساعة يمكنك تحديد عدد الألواح وحجم البطاريات وقدرة الانفرتر.'
+        ],
+        photos: [
+          { file: 'solar_loads.jpg', label: 'جدول حساب الأحمال', note: 'حساب الواط × عدد الساعات.' },
+          { file: 'solar_meter.jpg', label: 'قياس الاستهلاك الكهربائي', note: 'معرفة القدرة الفعلية للأجهزة.' }
+        ],
+        youtubeQuery: 'طريقة حساب منظومة طاقة شمسية للمنزل',
+        toolUrl: 'https://phet.colorado.edu/sims/html/ohms-law/latest/ohms-law_ar.html',
+        toolLabel: '🧪 محاكاة القدرة والجهد',
+        quiz: {
+          q: 'جهاز قدرته 200 واط يعمل لمدة 4 ساعات، كم استهلاكه بالواط-ساعة؟',
+          options: ['800 واط-ساعة', '50 واط-ساعة', '204 واط-ساعة'],
+          answer: 0
+        }
+      },
+      {
+        id: 6,
+        title: 'التوصيل على التوالي والتوازي',
+        summary: 'معرفة الفرق بين التوالي (لرفع الفولت) والتوازي (لرفع الأمبير) أساسية لكل فني.',
+        details: [
+          'التوالي (Series): نربط الموجب بالسالب، فيتجمع الجهد (V) ويثبت التيار (A).',
+          'التوازي (Parallel): نربط الموجب بالموجب والسالب بالسالب، فيتجمع التيار (A) ويثبت الجهد (V).',
+          'انتبه لعدم تجاوز أقصى جهد دخل (Max PV Voc) للانفرتر أو المنظم.'
+        ],
+        photos: [
+          { file: 'solar_series.jpg', label: 'التوصيل على التوالي والتوازي', note: 'ضبط الفولت والأمبير.' },
+          { file: 'solar_mc4.jpg', label: 'وصلات MC4 الشمسية', note: 'توصيل آمن ومقاوم للماء.' }
+        ],
+        youtubeQuery: 'توصيل الألواح الشمسية توالي وتوازي عملي',
+        toolUrl: 'https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_ar.html',
+        toolLabel: '🧪 جرّب التوالي والتوازي',
+        quiz: {
+          q: 'ماذا يحدث عند توصيل لوحين متماثلين على التوالي؟',
+          options: ['يتضاعف الجهد (الفولت) ويثبت التيار', 'يتضاعف التيار ويثبت الجهد', 'يقل الجهد إلى الصفر'],
+          answer: 0
+        }
+      },
+      {
+        id: 7,
+        title: 'الكابلات والقواطع والحماية والتأريض',
+        summary: 'الحماية الجيدة تحمي المنظومة من الحرائق والصواعق وتقلل الفقد الكهربائي.',
+        details: [
+          'استخدم قواطع تيار مستمر (DC Breaker) مخصصة للألواح والبطاريات.',
+          'ركّب مانع الصواعق والارتفاع المفاجئ للجهد (SPD) مع تأريض سليم.',
+          'اختر مقطع كابل مناسباً لشدة التيار وطول المسافة لمنع السخونة.'
+        ],
+        photos: [
+          { file: 'solar_breakers.jpg', label: 'لوحة الحماية والقواطع (DC)', note: 'قواطع وSPD لمنع الأعطال.' },
+          { file: 'solar_ground.jpg', label: 'نظام التأريض (Grounding)', note: 'حماية الألواح والأجهزة.' }
+        ],
+        youtubeQuery: 'تركيب قواطع الحماية والتأريض للطاقة الشمسية',
+        toolUrl: 'https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_ar.html',
+        toolLabel: '🧪 محاكاة الأمان الكهربائي',
+        quiz: {
+          q: 'ما وظيفة مانع ارتفاع الجهد والصواعق (SPD)؟',
+          options: ['حماية الانفرتر والأجهزة من الجهد المفاجئ', 'زيادة سطوع الشمس', 'شحن البطاريات أسرع'],
+          answer: 0
+        }
+      },
+      {
+        id: 8,
+        title: 'التركيب العملي والصيانة والأعطال',
+        summary: 'التنظيف الدوري وفحص التوصيلات والأمبير بالكلامب ميتر يضمن استمرار الإنتاجية سنوات طويلة.',
+        details: [
+          'نظّف الألواح بالماء العذب وقطعة ناعمة صباحاً أو مساءً عندما تكون باردة.',
+          'تجنب تظليل الألواح؛ فظل عمود صغير يخفض إنتاج السلسلة بالكامل.',
+          'افحص شد البراغي وحرارة القواطع دورياً باستخدام الكلامب ميتر.'
+        ],
+        photos: [
+          { file: 'solar_cleaning.jpg', label: 'تنظيف وصيانة الألواح', note: 'يرفع الإنتاجية بنسبة 15-20%.' },
+          { file: 'solar_clamp.jpg', label: 'الفحص بالكلامب ميتر DC/AC', note: 'قياس التيار والجهد بأمان.' }
+        ],
+        youtubeQuery: 'أعطال منظومات الطاقة الشمسية وصيانتها',
+        toolUrl: 'https://phet.colorado.edu/sims/html/ohms-law/latest/ohms-law_ar.html',
+        toolLabel: '🧪 مراجعة الفحص والقياس',
+        quiz: {
+          q: 'متى يُفضّل تنظيف الألواح الشمسية؟',
+          options: ['في الصباح الباكر أو المساء عندما تكون باردة', 'وقت الظهيرة وهي ساخنة جداً', 'لا تحتاج تنظيفاً أبداً'],
+          answer: 0
+        }
+      }
+    ];
+
+    const FINAL_EXAM = [
+      { q: '1. ما نوع التيار الذي ينتجه اللوح الشمسي مباشرة؟', opts: ['تيار مستمر (DC)', 'تيار متردد (AC)', 'موجات صوتية'], ans: 0 },
+      { q: '2. أي منظم شحن يعطي كفاءة أعلى للمنظومات المتوسطة والكبيرة؟', opts: ['MPPT', 'PWM', 'بدون منظم'], ans: 0 },
+      { q: '3. ماذا يحدث عند توصيل لوحين متماثلين على التوازي؟', opts: ['يتجمع التيار (الأمبير) ويثبت الجهد', 'يتجمع الجهد ويثبت التيار', 'تنطفئ المنظومة'], ans: 0 },
+      { q: '4. ما الترتيب الصحيح لتوصيل منظم الشحن؟', opts: ['البطارية أولاً ثم الألواح', 'الألواح أولاً بدون بطارية', 'المكيف أولاً'], ans: 0 },
+      { q: '5. لماذا نستخدم قواطع DC ومانع الصواعق (SPD)؟', opts: ['لحماية المنظومة من الحرائق والجهد المفاجئ', 'لزيادة مساحة السطح', 'لتقليل وزن الألواح'], ans: 0 }
+    ];
+
+    let state = loadState();
+    let voiceEnabled = true;
+    let avatarTimer = null;
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        return {
+          currentLesson: saved.currentLesson || 1,
+          passedLessons: Array.isArray(saved.passedLessons) ? saved.passedLessons : [],
+          unlocked: Boolean(saved.unlocked),
+          examPassed: Boolean(saved.examPassed),
+          examScore: saved.examScore || 0,
+          studentName: saved.studentName || '',
+          certId: saved.certId || '',
+          certDate: saved.certDate || ''
+        };
+      } catch (e) {
+        return { currentLesson: 1, passedLessons: [], unlocked: false, examPassed: false, examScore: 0, studentName: '', certId: '', certDate: '' };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function isLessonAccessible(lessonId) {
+      if (lessonId > FREE_LESSONS_LIMIT && !state.unlocked) return false;
+      if (lessonId === 1) return true;
+      return state.passedLessons.includes(lessonId - 1);
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById('lessonsList');
+      list.innerHTML = '';
+
+      LESSONS.forEach((lesson) => {
+        const isPassed = state.passedLessons.includes(lesson.id);
+        const isPayLocked = lesson.id > FREE_LESSONS_LIMIT && !state.unlocked;
+        const isQuizLocked = !isLessonAccessible(lesson.id);
+        const isActive = state.currentLesson === lesson.id;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-right p-3 rounded-xl border transition flex items-center justify-between gap-2 ${
+          isActive
+            ? 'bg-emerald-700 text-white border-emerald-700 shadow'
+            : isPayLocked
+            ? 'bg-amber-50 text-amber-900 border-amber-300'
+            : isQuizLocked
+            ? 'bg-slate-100 text-slate-500 border-slate-200'
+            : 'bg-white hover:bg-emerald-50 text-slate-800 border-emerald-200'
+        }`;
+
+        const statusIcon = isPassed ? '✅' : isPayLocked ? '🔑' : isQuizLocked ? '🔒' : '📖';
+        btn.innerHTML = `
+          <div>
+            <div class="text-xs opacity-80 font-bold">الدرس ${lesson.id} ${lesson.id > FREE_LESSONS_LIMIT ? '• مدفوع' : '• مجاني'}</div>
+            <div class="text-sm font-extrabold leading-snug">${lesson.title}</div>
+          </div>
+          <span class="text-base shrink-0">${statusIcon}</span>
+        `;
+
+        btn.onclick = () => {
+          if (isPayLocked) {
+            openUnlockModal();
+            return;
+          }
+          if (isQuizLocked) {
+            appendAssistantMessage(`🔒 يجب أولاً اجتياز اختبار <strong>الدرس ${lesson.id - 1}</strong> لفتح هذا الدرس.`);
+            return;
+          }
+          selectLesson(lesson.id);
+        };
+
+        list.appendChild(btn);
+      });
+
+      const pct = Math.round((state.passedLessons.length / LESSONS.length) * 100);
+      document.getElementById('progressText').textContent = `${state.passedLessons.length} / ${LESSONS.length}`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    function selectLesson(lessonId) {
+      state.currentLesson = lessonId;
+      saveState();
+      renderSidebar();
+      renderLessonView(lessonId);
+    }
+
+    function renderLessonView(lessonId) {
+      const lesson = LESSONS.find((l) => l.id === lessonId) || LESSONS[0];
+      const container = document.getElementById('chatContainer');
+      container.innerHTML = '';
+
+      const photosHtml = lesson.photos.map((p) => {
+        const primarySrc = `./${p.file}`;
+        const nestedSrc = `./images/${p.file}`;
+        const fallback = `https://placehold.co/600x400/ecfdf5/065f46?text=${encodeURIComponent(p.label)}`;
+        return `
+          <div onclick="openLightbox(this.querySelector('img').currentSrc || '${primarySrc}', '${p.label}', '${p.note}')"
+            class="cursor-pointer bg-slate-50 border border-emerald-200 rounded-xl overflow-hidden hover:shadow-md transition">
+            <img src="${primarySrc}" alt="${p.label}"
+              data-nested="${nestedSrc}"
+              data-fallback="${fallback}"
+              onerror="if (!this.dataset.triedNested) { this.dataset.triedNested = '1'; this.src = this.dataset.nested; } else if (!this.dataset.triedFallback) { this.dataset.triedFallback = '1'; this.src = this.dataset.fallback; }"
+              class="w-full h-40 object-cover bg-slate-200" />
+            <div class="p-2.5">
+              <div class="font-bold text-xs text-emerald-900">${p.label}</div>
+              <div class="text-[11px] text-slate-600 mt-0.5">${p.note}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(lesson.youtubeQuery)}`;
+
+      const card = document.createElement('div');
+      card.className = 'bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-4';
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold bg-emerald-700 text-white px-2.5 py-1 rounded-full">الدرس ${lesson.id} من 8</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-emerald-950 mt-2">${lesson.title}</h3>
+          </div>
+          <button onclick="speakText('${lesson.title}. ${lesson.summary}')" type="button"
+            class="bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold text-xs px-3 py-2 rounded-xl">
+            🗣️ استمع للشرح
+          </button>
+        </div>
+
+        <p class="text-sm text-slate-800 leading-relaxed font-semibold">${lesson.summary}</p>
+
+        <ul class="space-y-1.5 text-sm text-slate-700 list-disc pr-5">
+          ${lesson.details.map((d) => `<li>${d}</li>`).join('')}
+        </ul>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${photosHtml}</div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a href="${ytUrl}" target="_blank" rel="noopener"
+            class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition">
+            ▶️ فيديو يوتيوب للدرس
+          </a>
+          <a href="${lesson.toolUrl}" target="_blank" rel="noopener"
+            class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition">
+            ${lesson.toolLabel}
+          </a>
+        </div>
+
+        <div id="lessonQuizBox" class="bg-white border-2 border-amber-300 rounded-xl p-4 space-y-3">
+          <div class="font-extrabold text-sm text-amber-950">🎯 اختبار الدرس (اجتيازه يفتح الدرس التالي):</div>
+          <p class="text-sm font-bold text-slate-800">${lesson.quiz.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            ${lesson.quiz.options.map((opt, idx) => `
+              <button onclick="answerLessonQuiz(${lesson.id}, ${idx})" type="button"
+                class="text-right bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="quizFeedback" class="text-xs font-extrabold"></div>
+        </div>
+      `;
+
+      container.appendChild(card);
+      renderQuickReplies(lesson);
+    }
+
+    function answerLessonQuiz(lessonId, choiceIdx) {
+      const lesson = LESSONS.find((l) => l.id === lessonId);
+      const feedback = document.getElementById('quizFeedback');
+      if (choiceIdx === lesson.quiz.answer) {
+        if (!state.passedLessons.includes(lessonId)) {
+          state.passedLessons.push(lessonId);
+          saveState();
+        }
+        feedback.className = 'text-xs font-extrabold text-emerald-700';
+        feedback.textContent = '✅ إجابة صحيحة! تم اجتياز الدرس بنجاح.';
+        renderSidebar();
+        speakText('أحسنت! إجابة صحيحة.');
+      } else {
+        feedback.className = 'text-xs font-extrabold text-rose-700';
+        feedback.textContent = '❌ إجابة غير دقيقة، حاول مرة أخرى بعد مراجعة الشرح.';
+      }
+    }
+
+    function renderQuickReplies(lesson) {
+      const box = document.getElementById('quickReplies');
+      const nextId = lesson.id + 1;
+      const canNext = nextId <= LESSONS.length && state.passedLessons.includes(lesson.id);
+
+      box.innerHTML = `
+        <button onclick="goNextLesson(${nextId})" type="button"
+          class="${canNext ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-200 text-slate-600'} font-bold text-xs px-3.5 py-2 rounded-xl transition">
+          ${nextId > LESSONS.length ? '🏆 التوجه للاختبار النهائي' : canNext ? '⬅️ الدرس التالي' : '🔒 أكمل اختبار الدرس أولاً'}
+        </button>
+        <button onclick="appendAssistantMessage('💡 نصيحة فنية: لا توصل الألواح بمنظم الشحن قبل توصيل البطارية، وتأكد دائماً من القطبية (+ / -).')" type="button"
+          class="bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 font-bold text-xs px-3 py-2 rounded-xl">
+          💡 نصيحة سريعة
+        </button>
+      `;
+    }
+
+    function goNextLesson(nextId) {
+      if (nextId > LESSONS.length) {
+        openFinalExamModal();
+        return;
+      }
+      if (nextId > FREE_LESSONS_LIMIT && !state.unlocked) {
+        openUnlockModal();
+        return;
+      }
+      if (!state.passedLessons.includes(nextId - 1)) {
+        appendAssistantMessage('⚠️ يجب النجاح في اختبار الدرس الحالي أولاً.');
+        return;
+      }
+      selectLesson(nextId);
+    }
+
+    function appendAssistantMessage(htmlText) {
+      const container = document.getElementById('chatContainer');
+      const bubble = document.createElement('div');
+      bubble.className = 'bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-slate-800';
+      bubble.innerHTML = htmlText;
+      container.appendChild(bubble);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function handleUserSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('userInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendAssistantMessage(`<strong>أنت:</strong> ${escapeHtml(text)}`);
+      input.value = '';
+
+      let reply = 'ممتاز! احسب استهلاك أجهزتك بالواط-ساعة أولاً، ثم اختر عدد الألواح وحجم البطاريات وقدرة الانفرتر بهامش أمان 25%.';
+      if (text.includes('mppt') || text.includes('منظم') || text.includes('pwm')) {
+        reply = 'منظم MPPT أعلى كفاءة بنسبة تصل إلى 25-30% من PWM، وهو الخيار الأفضل للمنظومات المتوسطة والكبيرة.';
+      } else if (text.includes('بطارية') || text.includes('ليثيوم') || text.includes('جل')) {
+        reply = 'بطارية الليثيوم (LiFePO4) عمرها أطول وكفاءة شحنها أعلى، بينما الجل أقل تكلفة مبدئية.';
+      } else if (text.includes('سعر') || text.includes('دفع') || text.includes('كود')) {
+        reply = 'قيمة الدورة 5,000 ريال، وللحصول على كود التفعيل تواصل مع الأستاذ عمر حسان عبره على واتساب 967737219181.';
+      }
+
+      appendAssistantMessage(`<strong>المساعدة الافتراضية:</strong> ${reply}`);
+      speakText(reply);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      const btn = document.getElementById('toggleVoiceBtn');
+      btn.textContent = voiceEnabled ? '🔊 الصوت مفعّل' : '🔇 الصوت مغلق';
+      if (!voiceEnabled) stopAvatarSpeech();
+    }
+
+    function speakText(text) {
+      if (!voiceEnabled) return;
+      startAvatarSpeech();
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'ar-SA';
+          utter.rate = 0.95;
+          utter.onend = () => stopAvatarSpeech();
+          utter.onerror = () => stopAvatarSpeech();
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+      setTimeout(() => stopAvatarSpeech(), Math.min(9000, Math.max(2500, text.length * 65)));
+    }
+
+    const SPRITE_FRAMES = [
+      '0% 0%', '33.33% 0%', '66.66% 0%',
+      '0% 50%', '33.33% 50%', '66.66% 50%'
+    ];
+
+    function startAvatarSpeech() {
+      const sprites = [document.getElementById('avatarSprite'), document.getElementById('welcomeAvatarSprite')].filter(Boolean);
+      const badge = document.getElementById('speakingBadge');
+      if (badge) badge.classList.remove('hidden');
+      clearInterval(avatarTimer);
+      let idx = 0;
+      avatarTimer = setInterval(() => {
+        const pos = SPRITE_FRAMES[idx % SPRITE_FRAMES.length];
+        sprites.forEach((sp) => { sp.style.backgroundPosition = pos; });
+        idx++;
+      }, 460);
+    }
+
+    function stopAvatarSpeech() {
+      clearInterval(avatarTimer);
+      const sprites = [document.getElementById('avatarSprite'), document.getElementById('welcomeAvatarSprite')].filter(Boolean);
+      const badge = document.getElementById('speakingBadge');
+      if (badge) badge.classList.add('hidden');
+      sprites.forEach((sp) => { sp.style.backgroundPosition = '0% 0%'; });
+    }
+
+    function openLightbox(src, title, caption) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxTitle').textContent = title;
+      document.getElementById('lightboxCaption').textContent = caption;
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+    }
+
+    function openUnlockModal() {
+      document.getElementById('unlockModal').classList.remove('hidden');
+    }
+
+    function closeUnlockModal() {
+      document.getElementById('unlockModal').classList.add('hidden');
+    }
+
+    function normalizeCode(raw) {
+      return (raw || '').trim().toUpperCase().replace(/[\s_]+/g, '-');
+    }
+
+    function verifyActivationCode() {
+      const normalized = normalizeCode(document.getElementById('activationInput').value);
+      const msg = document.getElementById('activationMsg');
+      if (VALID_CODES.includes(normalized)) {
+        state.unlocked = true;
+        saveState();
+        msg.className = 'text-xs font-bold text-emerald-700';
+        msg.textContent = '✅ تم تفعيل النسخة الكاملة بنجاح!';
+        renderSidebar();
+        setTimeout(() => closeUnlockModal(), 800);
+      } else {
+        msg.className = 'text-xs font-bold text-rose-700';
+        msg.textContent = '❌ الكود غير صحيح. تواصل مع الأستاذ عمر حسان عبره.';
+      }
+    }
+
+    function renderCertificateUI() {
+      const certBox = document.getElementById('certificatePrintArea');
+      const actionsBar = document.getElementById('certActionsBar');
+      if (!state.examPassed) return;
+      certBox.classList.remove('hidden');
+      actionsBar.classList.remove('hidden');
+      document.getElementById('studentNameInput').value = state.studentName || '';
+      document.getElementById('examScoreText').textContent = `نتيجة الاختبار النهائي: ${state.examScore}%`;
+      document.getElementById('certMetaText').textContent = `رقم التحقق: ${state.certId} • تاريخ الإصدار: ${state.certDate}`;
+    }
+
+    function updateCertState() {
+      state.studentName = document.getElementById('studentNameInput').value.trim();
+      saveState();
+    }
+
+    function getCertificateVerifyUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('cert', state.certId || '3DAXIS-SOLAR');
+      if (state.studentName) url.searchParams.set('name', state.studentName);
+      if (state.examScore) url.searchParams.set('score', String(state.examScore));
+      return url.toString();
+    }
+
+    function copyCertificateVerifyLink() {
+      const link = getCertificateVerifyUrl();
+      const feedback = document.getElementById('certActionFeedback');
+      const temp = document.createElement('textarea');
+      temp.value = link;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        feedback.textContent = '✅ تم نسخ رابط التحقق';
+      } catch (e) {
+        feedback.textContent = link;
+      }
+      document.body.removeChild(temp);
+    }
+
+    function downloadCertificateHtml() {
+      const name = state.studentName || 'متدرب معتمد';
+      const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>شهادة ${escapeHtml(name)}</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Cairo,sans-serif;background:#f1f5f9;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}.cert{background:linear-gradient(135deg,#fffbeb 0%,#ffffff 55%,#ecfdf5 100%);border:8px double #b45309;outline:3px solid #065f46;outline-offset:-14px;border-radius:20px;padding:36px 44px;max-width:920px;width:95%;text-align:center;box-shadow:0 16px 40px rgba(15,23,42,.12)}.badge{display:inline-block;background:#064e3b;color:#fde68a;padding:6px 18px;border-radius:999px;font-size:13px;font-weight:700}h1{color:#064e3b;margin:14px 0 6px;font-size:30px}.name{font-size:28px;font-weight:800;color:#065f46;border-bottom:2px dashed #059669;display:inline-block;padding:6px 28px;margin:12px 0}.meta{color:#334155;font-size:14px;margin-top:8px}.footer{margin-top:28px;padding-top:18px;border-top:1px solid #d97706;display:flex;justify-content:space-around;align-items:center;gap:20px;font-weight:700;color:#064e3b}.seal{width:96px;height:96px;border:3px dashed #065f46;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#065f46;font-size:12px;line-height:1.25}.seal span{color:#b45309;font-size:10px}</style></head><body><div class="cert"><div class="badge">شهادة إتمام دورة تدريبية معتمدة</div><h1>أساسيات الطاقة الشمسية وتركيب المنظومات</h1><div class="meta">المنصة التفاعلية — بإشراف الأستاذ عمر حسان عبره • واتساب: 967737219181</div><div>تُمنح هذه الشهادة تقديراً لاجتياز المتدرب:</div><div class="name">${escapeHtml(name)}</div><div class="meta">النتيجة النهائية: <strong>${state.examScore}%</strong> • رقم التحقق: <strong>${escapeHtml(state.certId || '3DAXIS-SOLAR')}</strong> • تاريخ الإصدار: <strong>${escapeHtml(state.certDate || '')}</strong></div><div class="footer"><div><svg viewBox="0 0 200 60" width="150" height="44" fill="none"><path d="M12 42 C32 14, 48 52, 72 28 C88 12, 100 46, 126 30 C145 18, 162 42, 188 26" stroke="#064e3b" stroke-width="2.6" stroke-linecap="round"/><path d="M35 50 L165 48" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3"/></svg><div>الأستاذ عمر حسان عبره</div><small>المشرف الأكاديمي</small></div><div class="seal"><strong>3D AXIS</strong><span>VERIFIED</span><small>ختم رسمي</small></div></div></div></body></html>`;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `solar-certificate-${state.certId || '3daxis'}.html`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function openFinalExamModal() {
+      const modal = document.getElementById('examModal');
+      const lockedNotice = document.getElementById('examLockedNotice');
+      const qBox = document.getElementById('examQuestionsContainer');
+      const submitBtn = document.getElementById('submitExamBtn');
+      modal.classList.remove('hidden');
+
+      const allPassed = state.passedLessons.length >= LESSONS.length;
+      if (!state.unlocked || !allPassed) {
+        lockedNotice.classList.remove('hidden');
+        qBox.innerHTML = '';
+        submitBtn.classList.add('hidden');
+        return;
+      }
+
+      lockedNotice.classList.add('hidden');
+      submitBtn.classList.remove('hidden');
+      qBox.innerHTML = FINAL_EXAM.map((item, i) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="text-sm font-bold text-slate-900">${item.q}</div>
+          ${item.opts.map((opt, idx) => `
+            <label class="flex items-center gap-2 text-xs cursor-pointer">
+              <input type="radio" name="exam_q_${i}" value="${idx}" />
+              <span>${opt}</span>
+            </label>
+          `).join('')}
+        </div>
+      `).join('');
+
+      if (state.examPassed) renderCertificateUI();
+    }
+
+    function closeExamModal() {
+      document.getElementById('examModal').classList.add('hidden');
+    }
+
+    function submitFinalExam() {
+      let correct = 0;
+      FINAL_EXAM.forEach((item, i) => {
+        const chosen = document.querySelector(`input[name="exam_q_${i}"]:checked`);
+        if (chosen && Number(chosen.value) === item.ans) correct++;
+      });
+
+      const pct = Math.round((correct / FINAL_EXAM.length) * 100);
+      if (pct >= 60) {
+        state.examPassed = true;
+        state.examScore = pct;
+        state.studentName = document.getElementById('studentNameInput').value.trim() || state.studentName || 'متدرب معتمد';
+        state.certId = state.certId || `3DAXIS-SOLAR-${Date.now().toString(36).toUpperCase()}`;
+        state.certDate = state.certDate || new Date().toLocaleDateString('ar-EG');
+        saveState();
+        renderCertificateUI();
+      } else {
+        appendAssistantMessage(`⚠️ نتيجتك ${pct}%. تحتاج 60% على الأقل لإصدار الشهادة.`);
+      }
+    }
+
+    function checkUrlCertificateVerification() {
+      const params = new URLSearchParams(window.location.search);
+      const cert = params.get('cert');
+      if (!cert) return;
+      state.examPassed = true;
+      state.certId = cert;
+      state.studentName = params.get('name') || state.studentName || 'متدرب معتمد';
+      state.examScore = Number(params.get('score') || state.examScore || 100);
+      state.certDate = state.certDate || new Date().toLocaleDateString('ar-EG');
+      startCourseFromWelcome();
+      openFinalExamModal();
+      renderCertificateUI();
+    }
+
+    function resetProgress() {
+      state = { currentLesson: 1, passedLessons: [], unlocked: false, examPassed: false, examScore: 0, studentName: '', certId: '', certDate: '' };
+      saveState();
+      renderSidebar();
+      renderLessonView(1);
+    }
+
+    function startCourseFromWelcome() {
+      const welcome = document.getElementById('welcomeScreen');
+      const workspace = document.getElementById('courseWorkspace');
+      if (welcome) welcome.classList.add('hidden');
+      if (workspace) {
+        workspace.classList.remove('hidden');
+        workspace.classList.add('flex');
+      }
+      speakText('أهلاً بك في دورة أساسيات الطاقة الشمسية وتركيب المنظومات بإشراف الأستاذ عمر حسان عبره.');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSidebar();
+      renderLessonView(state.currentLesson <= FREE_LESSONS_LIMIT || state.unlocked ? state.currentLesson : 1);
+      checkUrlCertificateVerification();
+    });
+  </script>
+</body>
+</html>
